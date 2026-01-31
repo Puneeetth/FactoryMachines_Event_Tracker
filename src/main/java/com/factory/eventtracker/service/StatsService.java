@@ -60,8 +60,7 @@ public class StatsService {
                             .eventCount(eventCount)
                             .defectsPercent(defectsPercent)
                             .build();
-                })
-                .collect(Collectors.toList());
+                }).collect(Collectors.toList());
     }
 
     private double roundToTwoDecimals(double value) {

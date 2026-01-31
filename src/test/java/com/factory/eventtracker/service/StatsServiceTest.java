@@ -23,7 +23,8 @@ class StatsServiceTest {
     private EventRepository eventRepository;
 
     @BeforeEach
-    void setUp() {
+    void setUp()
+    {
         eventRepository.deleteAll();
     }
 
@@ -99,7 +100,7 @@ class StatsServiceTest {
     }
 
     private void saveEvent(String eventId, Instant eventTime, int defectCount) {
-        eventRepository.save(MachineEvent.builder()
+        MachineEvent event = MachineEvent.builder()
                 .eventId(eventId)
                 .eventTime(eventTime)
                 .receivedTime(Instant.now())
@@ -108,6 +109,7 @@ class StatsServiceTest {
                 .lineId("L1")
                 .durationMs(1000L)
                 .defectCount(defectCount)
-                .build());
+                .build();
+        eventRepository.save(event);
     }
 }
