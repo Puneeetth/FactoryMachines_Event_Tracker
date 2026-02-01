@@ -1,0 +1,5 @@
+# Created at 2026-01-31T21:35:38.191
+Boot Manifest-JAR contains absolute paths in classpath 'E:\BACKEND\SPRING BOOT\factory-event-tracker\target\test-classes'
+Hint: <argLine>-Djdk.net.URLClassPath.disableClassPathURLCheck=true</argLine>
+'other' has different root
+

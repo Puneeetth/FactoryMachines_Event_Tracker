@@ -18,7 +18,6 @@ import java.util.stream.Collectors;
 public class EventService {
     private final EventRepository eventRepository;
     private final ValidationService validationService;
-    private final EventTransformer eventTransformer;
 
     @Transactional
     public BatchIngestResponse processBatch(List<EventRequest> requests) {
@@ -49,15 +48,15 @@ public class EventService {
             }
             MachineEvent existing = existingEvents.get(request.getEventId());
             if (existing == null) {
-                toSave.add(eventTransformer.toEntity(request));
+                toSave.add(EventTransformer.toEntity(request));
                 accepted++;
-            } else if (eventTransformer.isSamePayload(existing, request)) {
+            } else if (EventTransformer.isSamePayload(existing, request)) {
                 deduped++;
 
             } else {
                 if (request.getReceivedTime() == null ||
                         request.getReceivedTime().isAfter(existing.getReceivedTime())) {
-                    eventTransformer.updateEntity(existing, request);
+                    EventTransformer.updateEntity(existing, request);
                     toSave.add(existing);
                     updated++;
                 } else {

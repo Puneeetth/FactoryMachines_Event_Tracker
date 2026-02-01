@@ -1,0 +1,3 @@
+com\factory\eventtracker\ConcurrencyTest.class
+com\factory\eventtracker\service\EventServiceTest.class
+com\factory\eventtracker\service\StatsServiceTest.class

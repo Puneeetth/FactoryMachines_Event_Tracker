@@ -9,11 +9,16 @@ import java.time.Instant;
 @Component
 public class EventTransformer {
 
-    public MachineEvent toEntity(EventRequest request) {
+    public static MachineEvent toEntity(EventRequest request) {
         return MachineEvent.builder()
                 .eventId(request.getEventId())
                 .eventTime(request.getEventTime())
-                .receivedTime(Instant.now()) // Always set by server
+                .receivedTime(
+                        request.getReceivedTime() != null
+                                ? request.getReceivedTime()
+                                : Instant.now()
+                )
+                // Always set by server
                 .machineId(request.getMachineId())
                 .factoryId(request.getFactoryId())
                 .lineId(request.getLineId())
@@ -22,9 +27,14 @@ public class EventTransformer {
                 .build();
     }
 
-    public void updateEntity(MachineEvent existing, EventRequest request) {
+    public static void updateEntity(MachineEvent existing, EventRequest request) {
         existing.setEventTime(request.getEventTime());
-        existing.setReceivedTime(Instant.now());
+        existing.setReceivedTime(
+                request.getReceivedTime() != null
+                        ? request.getReceivedTime()
+                        : Instant.now()
+        );
+
         existing.setMachineId(request.getMachineId());
         existing.setFactoryId(request.getFactoryId());
         existing.setLineId(request.getLineId());
@@ -32,7 +42,7 @@ public class EventTransformer {
         existing.setDefectCount(request.getDefectCount());
     }
 
-    public boolean isSamePayload(MachineEvent existing, EventRequest request) {
+    public static boolean isSamePayload(MachineEvent existing, EventRequest request) {
         return existing.getEventTime().equals(request.getEventTime())
                 && existing.getMachineId().equals(request.getMachineId())
                 && equals(existing.getFactoryId(), request.getFactoryId())
@@ -41,7 +51,7 @@ public class EventTransformer {
                 && existing.getDefectCount().equals(request.getDefectCount());
     }
 
-    private boolean equals(Object a, Object b) {
+    private static boolean equals(Object a, Object b) {
         if (a == null && b == null)
             return true;
         if (a == null || b == null)

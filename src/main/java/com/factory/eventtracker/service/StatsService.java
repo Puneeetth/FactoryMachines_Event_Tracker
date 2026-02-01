@@ -19,12 +19,24 @@ public class StatsService {
 
     private final EventRepository eventRepository;
 
-    public StatsResponse getStats(String machineId, Instant start, Instant end) {
-        long eventsCount = eventRepository.countByMachineIdAndTimeRange(machineId, start, end);
-        long defectsCount = eventRepository.sumDefectsByMachineIdAndTimeRange(machineId, start, end);
+    public StatsResponse getStats(String machineId,
+                                  Instant receivedStart,
+                                  Instant receivedEnd) {
 
-        double windowHours = Duration.between(start, end).toSeconds() / 3600.0;
-        double avgDefectRate = windowHours > 0 ? defectsCount / windowHours : 0;
+        long eventsCount =
+                eventRepository.countByMachineIdAndTimeRange(
+                        machineId, receivedStart, receivedEnd);
+
+        long defectsCount =
+                eventRepository.sumDefectsByMachineIdAndTimeRange(
+                        machineId, receivedStart, receivedEnd);
+
+        double windowHours =
+                Duration.between(receivedStart, receivedEnd)
+                        .toSeconds() / 3600.0;
+
+        double avgDefectRate =
+                windowHours > 0 ? defectsCount / windowHours : 0;
 
         avgDefectRate = roundToTwoDecimals(avgDefectRate);
 
@@ -32,8 +44,8 @@ public class StatsService {
 
         return StatsResponse.builder()
                 .machineId(machineId)
-                .start(start)
-                .end(end)
+                .start(receivedStart)
+                .end(receivedEnd)
                 .eventsCount(eventsCount)
                 .defectsCount(defectsCount)
                 .avgDefectRate(avgDefectRate)
@@ -41,8 +53,14 @@ public class StatsService {
                 .build();
     }
 
-    public List<TopDefectLineResponse> getTopDefectLines(String factoryId, Instant from, Instant to, int limit) {
-        List<Object[]> results = eventRepository.findTopDefectLines(factoryId, from, to);
+    public List<TopDefectLineResponse> getTopDefectLines(String factoryId,
+                                                         Instant receivedFrom,
+                                                         Instant receivedTo,
+                                                         int limit) {
+
+        List<Object[]> results =
+                eventRepository.findTopDefectLines(
+                        factoryId, receivedFrom, receivedTo);
 
         return results.stream()
                 .limit(limit)
@@ -50,9 +68,12 @@ public class StatsService {
                     String lineId = (String) row[0];
                     long totalDefects = ((Number) row[1]).longValue();
                     long eventCount = ((Number) row[2]).longValue();
-                    double defectsPercent = eventCount > 0
-                            ? roundToTwoDecimals((totalDefects * 100.0) / eventCount)
-                            : 0;
+
+                    double defectsPercent =
+                            eventCount > 0
+                                    ? roundToTwoDecimals(
+                                    (totalDefects * 100.0) / eventCount)
+                                    : 0;
 
                     return TopDefectLineResponse.builder()
                             .lineId(lineId)
@@ -60,7 +81,8 @@ public class StatsService {
                             .eventCount(eventCount)
                             .defectsPercent(defectsPercent)
                             .build();
-                }).collect(Collectors.toList());
+                })
+                .collect(Collectors.toList());
     }
 
     private double roundToTwoDecimals(double value) {

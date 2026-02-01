@@ -148,8 +148,9 @@ class EventServiceTest {
 
         assertThat(eventRepository.count()).isEqualTo(2);
 
-        Instant start = Instant.now().minusSeconds(3600);
-        Instant end = Instant.now().plusSeconds(3600);
+        // Use time range that covers the actual eventTime (2026-01-13T10:00:00Z)
+        Instant start = Instant.parse("2026-01-13T09:00:00Z");
+        Instant end = Instant.parse("2026-01-13T11:00:00Z");
         long defectSum = eventRepository.sumDefectsByMachineIdAndTimeRange("M-001", start, end);
         assertThat(defectSum).isEqualTo(5);
     }
