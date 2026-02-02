@@ -45,6 +45,7 @@ class ConcurrencyTest {
 
         ExecutorService executor = Executors.newFixedThreadPool(numThreads);
         CountDownLatch latch = new CountDownLatch(numThreads);
+        //for concurrency
         AtomicInteger totalAccepted = new AtomicInteger(0);
 
         for (int t = 0; t < numThreads; t++) {
